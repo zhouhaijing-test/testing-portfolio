@@ -1,0 +1,24 @@
+name: nightly-regression
+
+on:
+  push:
+  schedule:
+    - cron: '0 18 * * *'   # UTC 18:00 = 北京时间 02:00
+  workflow_dispatch:
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Modbus frame tool
+        run: python3 -m unittest discover -s tools/tests -v
+      - name: API smoke
+        run: python3 -m unittest automation.test_api -v
+      - name: Eval set score
+        run: python3 eval/score.py
+      - name: Report reconcile gate
+        run: python3 docs/reconcile.py --strict
